@@ -50,7 +50,7 @@ const WHATSAPP_MESSAGE =
 /** Direct WhatsApp chat for sales-page, checkout, help, and contact CTAs. */
 export const WHATSAPP_LINK = `https://wa.me/${WHATSAPP_DIGITS}?text=${encodeURIComponent(WHATSAPP_MESSAGE)}`;
 /** TDC webinar WhatsApp community invite shown on the Thank You page. */
-export const WHATSAPP_COMMUNITY_LINK = "https://chat.whatsapp.com/JEN4xskU5H1EVJHnmTOJQ6";
+export const WHATSAPP_COMMUNITY_LINK = "https://chat.whatsapp.com/CIgXSRdEDNX5Co3UT4wif5";
 
 function useTimeLeft() {
   const [now, setNow] = useState<number | null>(null);
