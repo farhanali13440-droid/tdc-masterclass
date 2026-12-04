@@ -11,7 +11,7 @@ export const POPUP_COUPON_PRICE = 280;
 const COUPON_WINDOW_MS = 15 * 60 * 1000;
 const EXPIRY_KEY = "tdc_popup_coupon_expires_at";
 const SHOWN_KEY = "tdc_popup_coupon_shown";
-const MOBILE_DELAY_MS = 25_000;
+const SHOW_DELAY_MS = 3_000;
 
 function readExpiry(): number | null {
   try {
@@ -78,12 +78,11 @@ export function DiscountPopup() {
       if (!e.relatedTarget && e.clientY <= 0) show();
     };
     document.addEventListener("mouseout", onMouseOut);
-    // Touch devices have no exit intent, so show after a short read instead.
-    const isTouch = window.matchMedia("(hover: none)").matches;
-    const timer = isTouch ? window.setTimeout(show, MOBILE_DELAY_MS) : undefined;
+    // All devices: show 3 seconds after landing on the sales page.
+    const timer = window.setTimeout(show, SHOW_DELAY_MS);
     return () => {
       document.removeEventListener("mouseout", onMouseOut);
-      if (timer) window.clearTimeout(timer);
+      window.clearTimeout(timer);
     };
   }, [show]);
 
