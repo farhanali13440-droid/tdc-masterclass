@@ -16,8 +16,9 @@ const leadSchema = z.object({
   fullName: z.string().trim().min(2).max(100),
   whatsapp: z.string().trim().min(10).max(20).regex(/^[0-9+\-\s()]+$/),
   email: z.string().trim().email().max(255),
-  city: z.string().trim().min(2).max(80),
-  learningGoal: z.string().trim().max(500).nullable(),
+  // City and learning goal are no longer asked on checkout; kept optional for older clients.
+  city: z.string().trim().max(80).optional().default(""),
+  learningGoal: z.string().trim().max(500).nullable().optional().default(null),
   couponCode: z.string().trim().max(40).nullable().optional(),
 });
 

@@ -222,7 +222,7 @@ export type GhlUpsertPayload = {
   lastName: string;
   email: string;
   phone?: string;
-  city: string;
+  city?: string;
   source: string;
   customFields: Array<{ id: string; field_value: string | number }>;
 };
@@ -246,7 +246,7 @@ export function buildGhlContactPayload(
     lastName,
     email: reg.email.trim().toLowerCase(),
     ...(phone ? { phone } : {}),
-    city: reg.city.trim(),
+    ...(reg.city.trim() ? { city: reg.city.trim() } : {}),
     source: GHL_SOURCE,
     customFields,
   };
