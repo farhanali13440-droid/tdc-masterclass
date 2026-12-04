@@ -4,6 +4,14 @@ import { requireSupabaseAuth } from "@/integrations/supabase/auth-middleware";
 
 const BASE_PRICE = 499;
 
+/**
+ * Built-in fixed-price coupons (no database row needed). Keep in sync with the
+ * sales-page discount popup (src/components/tdc/discount-popup.tsx).
+ */
+const FIXED_PRICE_COUPONS: Record<string, number> = {
+  TDC280: 280,
+};
+
 const leadSchema = z.object({
   fullName: z.string().trim().min(2).max(100),
   whatsapp: z.string().trim().min(10).max(20).regex(/^[0-9+\-\s()]+$/),
@@ -27,6 +35,18 @@ async function priceWithCoupon(rawCode: string | null | undefined) {
   const code = rawCode?.trim().toUpperCase();
   const base = BASE_PRICE;
   if (!code) return { code: null, discountPercent: 0, discount: 0, total: base, base };
+
+  const fixedTotal = FIXED_PRICE_COUPONS[code];
+  if (fixedTotal !== undefined) {
+    const discount = Math.max(0, base - fixedTotal);
+    return {
+      code,
+      discountPercent: Math.round((discount / base) * 100),
+      discount,
+      total: Math.min(base, fixedTotal),
+      base,
+    };
+  }
 
   const { supabaseAdmin } = await import("@/integrations/supabase/client.server");
   const { data: coupon } = await supabaseAdmin

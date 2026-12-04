@@ -60,6 +60,7 @@ import {
   WhatsAppButton,
 } from "@/components/tdc/event";
 import { SiteFooter, SiteHeader, StickyMobileCta } from "@/components/tdc/site";
+import { DiscountPopup } from "@/components/tdc/discount-popup";
 
 export const Route = createFileRoute("/")({
   head: () => ({
@@ -968,6 +969,7 @@ function SalesPage() {
       <StickyMobileCta />
       <FloatingWhatsApp />
       <SiteFooter />
+      <DiscountPopup />
     </div>
   );
 }
