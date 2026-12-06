@@ -40,17 +40,28 @@ export const trackMetaEvent = createServerFn({ method: "POST" })
       // Events tied to a registration require its private checkout token, and
       // Purchase additionally requires a saved payment submission.
       const registrationEvents = ["CompleteRegistration", "AddPaymentInfo", "SubmitApplication", "Lead", "Purchase"];
+      let purchaseValue = 499;
       if (data.registrationId || data.eventName === "Purchase") {
         if (!data.registrationId || !data.checkoutToken) return { ok: false };
-        const { getOwnedRegistration } = await import("./registration-token.server");
+        const { getOwnedRegistration, isRepeatPaidRegistration } = await import("./registration-token.server");
         const owned = await getOwnedRegistration(data.registrationId, data.checkoutToken);
         if (!owned) return { ok: false };
-        if (data.eventName === "Purchase" && !owned.payment_submitted_at) return { ok: false };
+        if (data.eventName === "Purchase") {
+          // Purchase = payment screenshot saved, counted once per person.
+          if (!owned.payment_submitted_at) return { ok: false };
+          if (await isRepeatPaidRegistration(owned)) return { ok: false };
+          // The event id must be the registration's deterministic Purchase id so
+          // the browser and server copies always deduplicate to ONE purchase.
+          if (data.eventId !== `purchase_${data.registrationId}`) return { ok: false };
+          purchaseValue = owned.amount_pkr ?? 499;
+        }
       } else if (registrationEvents.includes(data.eventName) && data.eventName !== "Lead") {
         return { ok: false };
       }
-      // Value is fixed server-side; callers cannot choose amounts.
+      // Value is fixed server-side; callers cannot choose amounts. Purchase uses
+      // the amount actually payable for this registration (coupon applied).
       const valued = data.eventName === "Purchase" || data.eventName === "InitiateCheckout";
+      const value = data.eventName === "Purchase" ? purchaseValue : 499;
 
       const result = await sendMetaCapiEvent(
         {
@@ -58,7 +69,7 @@ export const trackMetaEvent = createServerFn({ method: "POST" })
           eventId: data.eventId,
           eventSourceUrl: data.eventSourceUrl,
           ...(data.eventTime !== undefined ? { eventTime: data.eventTime } : {}),
-          ...(valued ? { value: 499, currency: "PKR" } : {}),
+          ...(valued ? { value, currency: "PKR" } : {}),
           ...(data.userData ? { userData: data.userData } : {}),
         },
         {

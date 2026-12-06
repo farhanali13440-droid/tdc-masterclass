@@ -278,18 +278,29 @@ export type PendingRegistration = {
 };
 
 export function storePendingRegistration(value: PendingRegistration): void {
+  const raw = JSON.stringify(value);
+  // Kept in both stores so a refresh or a reopened tab on the same device can
+  // still prove (with the private checkout token) that this visitor submitted.
   try {
-    window.sessionStorage.setItem(PENDING_KEY, JSON.stringify(value));
+    window.sessionStorage.setItem(PENDING_KEY, raw);
+  } catch {
+    /* ignore */
+  }
+  try {
+    window.localStorage.setItem(PENDING_KEY, raw);
   } catch {
     /* ignore */
   }
 }
 
 export function readPendingRegistration(): PendingRegistration | null {
-  try {
-    const raw = window.sessionStorage.getItem(PENDING_KEY);
-    return raw ? (JSON.parse(raw) as PendingRegistration) : null;
-  } catch {
-    return null;
+  for (const store of ["sessionStorage", "localStorage"] as const) {
+    try {
+      const raw = window[store].getItem(PENDING_KEY);
+      if (raw) return JSON.parse(raw) as PendingRegistration;
+    } catch {
+      /* try the next store */
+    }
   }
+  return null;
 }

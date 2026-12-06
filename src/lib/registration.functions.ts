@@ -192,7 +192,39 @@ export const submitPaymentProof = createServerFn({ method: "POST" })
         crmError instanceof Error ? crmError.message : crmError,
       );
     }
-    return { ok: true };
+    // Meta Purchase is reported once per PERSON: a repeat screenshot from the
+    // same WhatsApp number / email on a newer registration is saved but not counted.
+    let countPurchase = true;
+    try {
+      const { isRepeatPaidRegistration } = await import("./registration-token.server");
+      const { data: saved } = await supabaseAdmin
+        .from("masterclass_registrations")
+        .select("id, whatsapp, email, payment_submitted_at")
+        .eq("id", data.registrationId)
+        .maybeSingle();
+      if (saved) countPurchase = !(await isRepeatPaidRegistration(saved));
+    } catch (dupError) {
+      console.error("[meta] repeat-purchase check failed", dupError instanceof Error ? dupError.message : dupError);
+    }
+    return { ok: true, countPurchase, amountPkr: registration.amount_pkr };
+  });
+
+/**
+ * Thank-you page gate: only the browser that holds this registration's checkout
+ * token, AND whose payment screenshot (or free registration) is saved, may see it.
+ */
+export const getThankYouAccess = createServerFn({ method: "POST" })
+  .inputValidator((input: unknown) =>
+    z.object({ registrationId: z.string().uuid(), checkoutToken: z.string().uuid() }).parse(input),
+  )
+  .handler(async ({ data }) => {
+    try {
+      const { getOwnedRegistration } = await import("./registration-token.server");
+      const owned = await getOwnedRegistration(data.registrationId, data.checkoutToken);
+      return { allowed: Boolean(owned?.payment_submitted_at) };
+    } catch {
+      return { allowed: false };
+    }
   });
 
 export const listAdminRegistrations = createServerFn({ method: "POST" })

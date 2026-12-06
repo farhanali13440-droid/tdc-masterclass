@@ -1,13 +1,11 @@
-import { createFileRoute } from "@tanstack/react-router";
+import { createFileRoute, useNavigate } from "@tanstack/react-router";
 import { CalendarDays, CheckCircle2, Clock, Clock3, GraduationCap, Upload } from "lucide-react";
-import { useEffect } from "react";
+import { useEffect, useState } from "react";
 
 import { CtaButton, Eyebrow, TdcLogo } from "@/components/tdc/brand";
 import {
   Countdown,
-  EVENT_CURRENCY,
   EVENT_DATE,
-  EVENT_PRICE,
   EVENT_TIME,
   FloatingWhatsApp,
   WHATSAPP_NUMBER,
@@ -16,7 +14,8 @@ import {
 } from "@/components/tdc/event";
 import { SiteFooter } from "@/components/tdc/site";
 import { retryRegistrationCrmSync } from "@/lib/ghl.functions";
-import { readPendingRegistration, trackFBCustomOnce, trackMetaConversion } from "@/lib/meta-tracking";
+import { readPendingRegistration } from "@/lib/meta-tracking";
+import { getThankYouAccess } from "@/lib/registration.functions";
 
 export const Route = createFileRoute("/thank-you")({
   validateSearch: (search: Record<string, unknown>) => ({
@@ -73,41 +72,52 @@ const steps = [
 
 function ThankYouPage() {
   const { rid } = Route.useSearch();
+  const navigate = useNavigate();
+  // "checking" until the server confirms this browser submitted a payment
+  // screenshot for this registration. Nothing is shown before that.
+  const [access, setAccess] = useState<"checking" | "allowed">("checking");
 
   useEffect(() => {
-    document.dispatchEvent(new CustomEvent("tdc:thank-you-view"));
-  }, []);
-
-  useEffect(() => {
+    let cancelled = false;
     const pending = readPendingRegistration();
-    const registrationId = rid;
-    if (!registrationId) return;
+    const registrationId = rid ?? pending?.id;
+    const checkoutToken = pending?.id === registrationId ? pending?.token : undefined;
+    const uuid = /^[0-9a-f-]{36}$/i;
 
-    // Purchase only counts when THIS browser just completed a successful
-    // submission (flag written by the checkout page after the save succeeds).
-    // Someone opening /thank-you directly never triggers it.
-    const justSubmitted = pending?.submitted === true && pending.id === registrationId;
+    const sendToCheckout = () => {
+      if (!cancelled) void navigate({ to: "/checkout", replace: true });
+    };
 
-    // GHL safety net: delivers only CRM events still recorded as unsent for this
-    // registration. Idempotent on the server, so a refresh never duplicates.
-    const checkoutToken = pending?.id === registrationId ? pending.token : undefined;
-    if (/^[0-9a-f-]{36}$/i.test(registrationId) && checkoutToken) {
-      void retryRegistrationCrmSync({ data: { registrationId, checkoutToken } }).catch(() => undefined);
+    if (!registrationId || !checkoutToken || !uuid.test(registrationId) || !uuid.test(checkoutToken)) {
+      sendToCheckout();
+      return;
     }
 
-    // Fire on mount for the registration saved by checkout, never a direct visit.
-    if (justSubmitted) {
-      void trackFBCustomOnce("PaidRegistration", `custom:purchase:${registrationId}`,
-        "persistent", { value: EVENT_PRICE, currency: EVENT_CURRENCY });
-      void trackMetaConversion("Purchase", {
-        dedupeKey: `purchase:${registrationId}`,
-        registrationId,
-        checkoutToken,
-        value: EVENT_PRICE,
-        currency: EVENT_CURRENCY,
-      });
-    }
-  }, [rid]);
+    getThankYouAccess({ data: { registrationId, checkoutToken } })
+      .then((res) => {
+        if (cancelled) return;
+        if (!res.allowed) {
+          sendToCheckout();
+          return;
+        }
+        setAccess("allowed");
+        document.dispatchEvent(new CustomEvent("tdc:thank-you-view"));
+        // GHL safety net: delivers only CRM events still recorded as unsent for
+        // this registration. Idempotent on the server, so a refresh never duplicates.
+        void retryRegistrationCrmSync({ data: { registrationId, checkoutToken } }).catch(() => undefined);
+        // Meta Purchase is NOT fired here any more. It fires once, on checkout,
+        // at the moment the payment screenshot is saved.
+      })
+      .catch(sendToCheckout);
+
+    return () => {
+      cancelled = true;
+    };
+  }, [rid, navigate]);
+
+  if (access !== "allowed") {
+    return <div className="min-h-screen bg-tint" aria-busy="true" />;
+  }
 
   return (
     <div id="thank-you-page" className="flex min-h-screen flex-col">

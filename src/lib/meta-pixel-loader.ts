@@ -40,6 +40,11 @@ export async function ensureMetaPixel(): Promise<string | null> {
         const { pixelId } = await getMetaPixelId();
         if (!pixelId) return null;
         injectPixelBase();
+        // Turn OFF Meta's automatic event detection for this pixel. Without
+        // this, Meta guesses conversions from button clicks/page content (e.g.
+        // "SUBMIT REGISTRATION", "PKR 499") and can report extra Purchases
+        // that never happened. Every conversion on this site is sent explicitly.
+        window.fbq?.("set", "autoConfig", false, pixelId);
         window.fbq?.("init", pixelId);
         return pixelId;
       } catch (error) {
