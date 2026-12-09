@@ -23,7 +23,7 @@ const GIVEAWAY_GROUP_LINK = "https://chat.whatsapp.com/Jqtq1X3QzVX7QjNRP6sqXQ";
 
 /** Pre-written WhatsApp message applicants forward to family and friends with diabetes. */
 const SHARE_TEXT =
-  "Assalam-o-Alaikum! The Diabetes Centre (TDC) naye saal ki khushi mein apna Rs 1,00,000 ka 90 din ka Diabetes Control Program ek khush naseeb winner ko bilkul muft de raha hai. Agar aap ko ya ghar mein kisi ko sugar hai to 2 minute mein apply karein: https://tdcmasterclass.com/giveaway?utm_source=whatsapp&utm_medium=share&utm_campaign=giveaway";
+  "Assalam-o-Alaikum! The Diabetes Centre (TDC) naye saal ki khushi mein apna Rs 1,00,000 ki value ka 90 din ka Diabetes Control Program (doctor aur nutritionist consultation, diet plan, rozana WhatsApp coaching, weekly report aur exercise guidance) ek khush naseeb winner ko bilkul muft de raha hai. Agar aap ko ya ghar mein kisi ko sugar hai to 2 minute mein apply karein: https://tdcmasterclass.com/giveaway?utm_source=whatsapp&utm_medium=share&utm_campaign=giveaway";
 const SHARE_LINK = `https://wa.me/?text=${encodeURIComponent(SHARE_TEXT)}`;
 
 function GiveawayThankYouPage() {

@@ -8,10 +8,10 @@ import {
   ClipboardList,
   Dumbbell,
   Gift,
-  HeartHandshake,
+  MessageCircle,
+  Stethoscope,
   Loader2,
   ShieldCheck,
-  Sparkles,
   PartyPopper,
   Target,
   Trophy,
@@ -51,7 +51,7 @@ export const Route = createFileRoute("/giveaway")({
       {
         name: "description",
         content:
-          "2027 ko sugar control ka saal banayein. The Diabetes Centre ka Rs 1,00,000 ka 90 din ka Diabetes Control Program muft jeetne ka mauqa — winner ka elaan 20 December ko.",
+          "2027 ko sugar control ka saal banayein. The Diabetes Centre ka Rs 1,00,000 ki value ka 90 din ka Diabetes Control Program muft jeetne ka mauqa — winner ka elaan 20 December ko.",
       },
       { property: "og:title", content: "Naya Saal, Nayi Sehat — TDC 90 Din Program Muft Jeetein" },
       {
@@ -178,13 +178,14 @@ function GiveawayPage() {
             <p className="max-w-2xl text-lg opacity-95 sm:text-xl">
               Is saal sirf resolution na banayein — 2027 ki shuruaat sugar control se karein. Sahi
               khana, exercise aur behtar lifestyle ke zariye, The Diabetes Centre ki team ki
-              personal coaching ke saath, poore 90 din. Program ki qeemat{" "}
-              <strong className="font-extrabold">Rs 1,00,000</strong> — winner ke liye bilkul muft.
+              personal coaching ke saath, poore 90 din. Is program ki value{" "}
+              <strong className="font-extrabold">Rs 1,00,000</strong> hai — winner ke liye bilkul
+              muft.
             </p>
             <SplitHero />
             <div className="flex flex-wrap justify-center gap-2 text-sm font-semibold">
               {[
-                "Rs 1,00,000 ka program — 100% Muft",
+                "Rs 1,00,000 ki value — 100% Muft",
                 "Sirf 1 Khush Naseeb Winner",
                 "Sirf 2–3 minute ka form",
                 "Winner ka elaan 20 December",
@@ -236,29 +237,51 @@ function GiveawayPage() {
               Program mein kya milega?
             </h2>
             <p className="mx-auto mt-3 max-w-2xl text-center text-muted-foreground">
-              Yeh sirf ek diet chart nahi — 90 din tak TDC ki team aap ke saath qadam ba qadam
-              chalegi.
+              Yeh sirf ek diet chart nahi — doctor, nutritionist aur coach, poore 90 din aap ke
+              saath.
             </p>
-            <div className="mx-auto mt-6 flex max-w-xl flex-wrap items-center justify-center gap-x-6 gap-y-2 rounded-2xl bg-card px-6 py-4 shadow-card">
-              <span className="text-muted-foreground">Program ki asal qeemat:</span>
-              <span className="text-2xl font-extrabold text-muted-foreground line-through">
-                Rs 1,00,000
-              </span>
-              <span className="text-2xl font-extrabold text-emerald-600">Winner ke liye: Rs 0</span>
-            </div>
-            <div className="mt-8 grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
-              <Feature icon={<HeartHandshake className="h-6 w-6" />} title="Personal Coaching">
-                90 din tak TDC ki team ki rehnumai aur hosla afzai.
+            <div className="mt-8 grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
+              <Feature
+                step={1}
+                icon={<Stethoscope className="h-6 w-6" />}
+                title="Diabetologist se Consultation"
+              >
+                Program ki shuruaat diabetes ke specialist doctor ke saath consultation se hoti hai.
               </Feature>
-              <Feature icon={<Apple className="h-6 w-6" />} title="Diet ki Rehnumai">
-                Pakistani khanon ke saath kya khayein, kitna khayein aur kab khayein.
+              <Feature
+                step={2}
+                icon={<Apple className="h-6 w-6" />}
+                title="Nutritionist aur Diet Plan"
+              >
+                Nutritionist se consultation, jo aap ke liye aap ka apna diet plan bana kar deta
+                hai.
               </Feature>
-              <Feature icon={<Dumbbell className="h-6 w-6" />} title="Exercise Plan">
-                Aap ki umar aur sehat ke mutabiq aasan aur mehfooz exercise.
+              <Feature
+                step={3}
+                icon={<MessageCircle className="h-6 w-6" />}
+                title="Rozana WhatsApp Coaching"
+              >
+                Aap ko WhatsApp community mein shamil kiya jata hai, jahan nutrition coach rozana
+                aap ki report leta hai, aap ko feedback deta hai aur coaching karta hai.
               </Feature>
-              <Feature icon={<Sparkles className="h-6 w-6" />} title="Lifestyle Tabdeeli">
-                Neend, stress aur rozana ki aadaton mein chhoti magar asar daar tabdeeliyan.
+              <Feature
+                step={4}
+                icon={<ClipboardList className="h-6 w-6" />}
+                title="Har Hafte Progress Report"
+              >
+                Har hafte aap ko aap ki progress ki report di jati hai.
               </Feature>
+              <Feature step={5} icon={<Dumbbell className="h-6 w-6" />} title="Exercise mein Madad">
+                Exercise shuru karne aur jaari rakhne mein poori rehnumai aur madad.
+              </Feature>
+              <div className="flex flex-col justify-center rounded-3xl bg-brand-gradient p-6 text-primary-foreground shadow-card">
+                <Gift className="h-8 w-8" />
+                <p className="mt-3 text-sm font-semibold uppercase tracking-wider opacity-90">
+                  In sab ki kul value
+                </p>
+                <p className="text-3xl font-extrabold">Rs 1,00,000</p>
+                <p className="mt-2 text-lg font-bold">Winner ke liye: bilkul muft</p>
+              </div>
             </div>
           </div>
         </section>
@@ -299,7 +322,7 @@ function GiveawayPage() {
               Giveaway Application Form
             </h2>
             <p className="font-semibold text-brand">
-              Rs 1,00,000 ka program, sirf 1 winner — apne jawabat dil se likhein.
+              Rs 1,00,000 ki value ka program, sirf 1 winner — apne jawabat dil se likhein.
             </p>
             <p className="text-muted-foreground">
               Ek waqt mein ek sawal — sirf 2–3 minute lagenge. Aakhri mauqa: {ANNOUNCE_LABEL}.
@@ -815,17 +838,22 @@ function SplitHero() {
 function Feature({
   icon,
   title,
+  step,
   children,
 }: {
   icon: ReactNode;
   title: string;
+  step: number;
   children: ReactNode;
 }) {
   return (
     <div className="rounded-3xl bg-card p-6 shadow-card">
-      <span className="grid h-12 w-12 place-items-center rounded-2xl bg-tint text-brand">
-        {icon}
-      </span>
+      <div className="flex items-center justify-between">
+        <span className="grid h-12 w-12 place-items-center rounded-2xl bg-tint text-brand">
+          {icon}
+        </span>
+        <span className="text-sm font-extrabold text-muted-foreground">Qadam {step}</span>
+      </div>
       <h3 className="mt-4 text-lg font-extrabold text-navy">{title}</h3>
       <p className="mt-1 text-muted-foreground">{children}</p>
     </div>
