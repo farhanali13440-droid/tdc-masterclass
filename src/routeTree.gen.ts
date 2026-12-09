@@ -14,6 +14,7 @@ import { Route as AdminRouteImport } from './routes/admin'
 import { Route as CheckoutRouteImport } from './routes/checkout'
 import { Route as CommunityRouteImport } from './routes/community'
 import { Route as GiveawayRouteImport } from './routes/giveaway'
+import { Route as GiveawayShukriyaRouteImport } from './routes/giveaway-shukriya'
 import { Route as GiveawaytdcRouteImport } from './routes/giveawaytdc'
 import { Route as LeadstdcRouteImport } from './routes/leadstdc'
 import { Route as ThankYouRouteImport } from './routes/thank-you'
@@ -44,6 +45,11 @@ const GiveawayRoute = GiveawayRouteImport.update({
   path: '/giveaway',
   getParentRoute: () => rootRouteImport,
 } as any)
+const GiveawayShukriyaRoute = GiveawayShukriyaRouteImport.update({
+  id: '/giveaway-shukriya',
+  path: '/giveaway-shukriya',
+  getParentRoute: () => rootRouteImport,
+} as any)
 const GiveawaytdcRoute = GiveawaytdcRouteImport.update({
   id: '/giveawaytdc',
   path: '/giveawaytdc',
@@ -72,6 +78,7 @@ export interface FileRoutesByFullPath {
   '/checkout': typeof CheckoutRoute
   '/community': typeof CommunityRoute
   '/giveaway': typeof GiveawayRoute
+  '/giveaway-shukriya': typeof GiveawayShukriyaRoute
   '/giveawaytdc': typeof GiveawaytdcRoute
   '/leadstdc': typeof LeadstdcRoute
   '/thank-you': typeof ThankYouRoute
@@ -83,6 +90,7 @@ export interface FileRoutesByTo {
   '/checkout': typeof CheckoutRoute
   '/community': typeof CommunityRoute
   '/giveaway': typeof GiveawayRoute
+  '/giveaway-shukriya': typeof GiveawayShukriyaRoute
   '/giveawaytdc': typeof GiveawaytdcRoute
   '/leadstdc': typeof LeadstdcRoute
   '/thank-you': typeof ThankYouRoute
@@ -95,6 +103,7 @@ export interface FileRoutesById {
   '/checkout': typeof CheckoutRoute
   '/community': typeof CommunityRoute
   '/giveaway': typeof GiveawayRoute
+  '/giveaway-shukriya': typeof GiveawayShukriyaRoute
   '/giveawaytdc': typeof GiveawaytdcRoute
   '/leadstdc': typeof LeadstdcRoute
   '/thank-you': typeof ThankYouRoute
@@ -108,6 +117,7 @@ export interface FileRouteTypes {
     | '/checkout'
     | '/community'
     | '/giveaway'
+    | '/giveaway-shukriya'
     | '/giveawaytdc'
     | '/leadstdc'
     | '/thank-you'
@@ -119,6 +129,7 @@ export interface FileRouteTypes {
     | '/checkout'
     | '/community'
     | '/giveaway'
+    | '/giveaway-shukriya'
     | '/giveawaytdc'
     | '/leadstdc'
     | '/thank-you'
@@ -130,6 +141,7 @@ export interface FileRouteTypes {
     | '/checkout'
     | '/community'
     | '/giveaway'
+    | '/giveaway-shukriya'
     | '/giveawaytdc'
     | '/leadstdc'
     | '/thank-you'
@@ -142,6 +154,7 @@ export interface RootRouteChildren {
   CheckoutRoute: typeof CheckoutRoute
   CommunityRoute: typeof CommunityRoute
   GiveawayRoute: typeof GiveawayRoute
+  GiveawayShukriyaRoute: typeof GiveawayShukriyaRoute
   GiveawaytdcRoute: typeof GiveawaytdcRoute
   LeadstdcRoute: typeof LeadstdcRoute
   ThankYouRoute: typeof ThankYouRoute
@@ -185,6 +198,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof GiveawayRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/giveaway-shukriya': {
+      id: '/giveaway-shukriya'
+      path: '/giveaway-shukriya'
+      fullPath: '/giveaway-shukriya'
+      preLoaderRoute: typeof GiveawayShukriyaRouteImport
+      parentRoute: typeof rootRouteImport
+    }
     '/giveawaytdc': {
       id: '/giveawaytdc'
       path: '/giveawaytdc'
@@ -222,6 +242,7 @@ const rootRouteChildren: RootRouteChildren = {
   CheckoutRoute: CheckoutRoute,
   CommunityRoute: CommunityRoute,
   GiveawayRoute: GiveawayRoute,
+  GiveawayShukriyaRoute: GiveawayShukriyaRoute,
   GiveawaytdcRoute: GiveawaytdcRoute,
   LeadstdcRoute: LeadstdcRoute,
   ThankYouRoute: ThankYouRoute,

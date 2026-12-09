@@ -10,6 +10,7 @@ CREATE TABLE IF NOT EXISTS public.giveaway_applications (
   diabetes_type text NOT NULL,
   diabetes_duration text NOT NULL,
   medication text NOT NULL,
+  hba1c text NOT NULL DEFAULT 'Yaad nahi',
   last_sugar_reading text,
   biggest_challenges text[] NOT NULL DEFAULT '{}',
   commitment text NOT NULL,

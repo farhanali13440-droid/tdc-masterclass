@@ -1,7 +1,9 @@
-import { createFileRoute } from "@tanstack/react-router";
+import { createFileRoute, useNavigate } from "@tanstack/react-router";
 import {
   Apple,
-  ArrowDown,
+  ArrowLeft,
+  ArrowRight,
+  Check,
   CheckCircle2,
   ClipboardList,
   Dumbbell,
@@ -14,18 +16,25 @@ import {
   Target,
   Trophy,
   UserCheck,
+  X,
 } from "lucide-react";
 import { useEffect, useState, type ReactNode } from "react";
 
 import afterImage from "@/assets/hero-diabetes.jpg";
 import beforeImage from "@/assets/story-ahmed.jpg";
 import { TdcLogo } from "@/components/tdc/brand";
-import { FloatingWhatsApp, WHATSAPP_COMMUNITY_LINK, WhatsAppIcon } from "@/components/tdc/event";
+import {
+  ANNOUNCE_LABEL,
+  GiveawayCountdown,
+  useTimeLeft,
+} from "@/components/tdc/giveaway-countdown";
+import { FloatingWhatsApp } from "@/components/tdc/event";
 import { SiteFooter } from "@/components/tdc/site";
 import {
   ANNOUNCE_AT_MS,
   CHALLENGES,
   COMMITMENTS,
+  HBA1C_OPTIONS,
   DIABETES_DURATIONS,
   DIABETES_TYPES,
   JOIN_ANSWERS,
@@ -55,83 +64,6 @@ export const Route = createFileRoute("/giveaway")({
   component: GiveawayPage,
 });
 
-const ANNOUNCE_LABEL = "Itwar, 20 December — shaam 6 baje";
-
-function useTimeLeft(target: number) {
-  const [now, setNow] = useState<number | null>(null);
-  useEffect(() => {
-    setNow(Date.now());
-    const id = window.setInterval(() => setNow(Date.now()), 1000);
-    return () => window.clearInterval(id);
-  }, []);
-  if (now === null) return null;
-  const ms = Math.max(0, target - now);
-  const sec = Math.floor(ms / 1000);
-  return {
-    ended: ms === 0,
-    days: Math.floor(sec / 86400),
-    hours: Math.floor((sec % 86400) / 3600),
-    minutes: Math.floor((sec % 3600) / 60),
-    seconds: sec % 60,
-  };
-}
-
-function GiveawayCountdown({ inverse = false }: { inverse?: boolean }) {
-  const left = useTimeLeft(ANNOUNCE_AT_MS);
-  if (left?.ended)
-    return (
-      <p className={"text-lg font-extrabold " + (inverse ? "text-white" : "text-navy")}>
-        Winner ka elaan ho chuka hai 🎉
-      </p>
-    );
-  const units = [
-    ["Din", left?.days],
-    ["Ghante", left?.hours],
-    ["Minute", left?.minutes],
-    ["Second", left?.seconds],
-  ] as const;
-  return (
-    <div className="w-full max-w-md">
-      <p
-        className={
-          "mb-2 text-xs font-bold uppercase tracking-[0.16em] " +
-          (inverse ? "text-white/85" : "text-brand")
-        }
-      >
-        Winner ka elaan: {ANNOUNCE_LABEL}
-      </p>
-      <div className="grid grid-cols-4 gap-2" role="timer" aria-live="off">
-        {units.map(([label, value]) => (
-          <div
-            key={label}
-            className={
-              "rounded-2xl px-2 py-3 text-center " +
-              (inverse ? "bg-white/15 ring-1 ring-white/25" : "bg-tint ring-1 ring-brand/15")
-            }
-          >
-            <span
-              className={
-                "block text-2xl font-extrabold tabular-nums leading-none sm:text-3xl " +
-                (inverse ? "text-white" : "text-navy")
-              }
-            >
-              {value === undefined ? "--" : String(value).padStart(2, "0")}
-            </span>
-            <span
-              className={
-                "mt-1 block text-[0.65rem] font-bold uppercase tracking-wider " +
-                (inverse ? "text-white/75" : "text-muted-foreground")
-              }
-            >
-              {label}
-            </span>
-          </div>
-        ))}
-      </div>
-    </div>
-  );
-}
-
 type Form = {
   fullName: string;
   whatsapp: string;
@@ -141,6 +73,7 @@ type Form = {
   diabetesType: string;
   diabetesDuration: string;
   medication: string;
+  hba1c: string;
   lastSugarReading: string;
   biggestChallenges: string[];
   commitment: string;
@@ -158,6 +91,7 @@ const EMPTY: Form = {
   diabetesType: "",
   diabetesDuration: "",
   medication: "",
+  hba1c: "",
   lastSugarReading: "",
   biggestChallenges: [],
   commitment: "",
@@ -180,6 +114,7 @@ function validate(f: Form): Errors {
   if (!f.diabetesType) e.diabetesType = "Ek option chunein";
   if (!f.diabetesDuration) e.diabetesDuration = "Ek option chunein";
   if (!f.medication) e.medication = "Ek option chunein";
+  if (!f.hba1c) e.hba1c = "Ek option chunein";
   if (f.biggestChallenges.length === 0) e.biggestChallenges = "Kam az kam ek mushkil chunein";
   if (!f.commitment) e.commitment = "Ek option chunein";
   if (f.whySelectYou.trim().length < 20)
@@ -211,95 +146,22 @@ function readUtm(): Record<string, string> {
 }
 
 function GiveawayPage() {
-  const [form, setForm] = useState<Form>(EMPTY);
-  const [errors, setErrors] = useState<Errors>({});
-  const [submitting, setSubmitting] = useState(false);
-  const [done, setDone] = useState(false);
-
-  const set = <K extends keyof Form>(key: K, value: Form[K]) => {
-    setForm((f) => ({ ...f, [key]: value }));
-    setErrors((e) => ({ ...e, [key]: undefined, form: undefined }));
-  };
-
-  const toggleChallenge = (c: string) =>
-    set(
-      "biggestChallenges",
-      form.biggestChallenges.includes(c)
-        ? form.biggestChallenges.filter((x) => x !== c)
-        : [...form.biggestChallenges, c],
-    );
-
-  const submit = async (ev: React.FormEvent) => {
-    ev.preventDefault();
-    const found = validate(form);
-    if (Object.keys(found).length) {
-      setErrors(found);
-      const first = Object.keys(found)[0];
-      document
-        .getElementById(`q-${first}`)
-        ?.scrollIntoView({ behavior: "smooth", block: "center" });
-      return;
-    }
-    setSubmitting(true);
-    try {
-      const res = await submitGiveawayApplication({
-        data: {
-          fullName: form.fullName,
-          whatsapp: form.whatsapp,
-          city: form.city,
-          age: Number(form.age),
-          gender: form.gender as "Mard" | "Aurat",
-          diabetesType: form.diabetesType as (typeof DIABETES_TYPES)[number],
-          diabetesDuration: form.diabetesDuration as (typeof DIABETES_DURATIONS)[number],
-          medication: form.medication as (typeof MEDICATIONS)[number],
-          ...(form.lastSugarReading.trim() ? { lastSugarReading: form.lastSugarReading } : {}),
-          biggestChallenges: form.biggestChallenges as (typeof CHALLENGES)[number][],
-          commitment: form.commitment as (typeof COMMITMENTS)[number],
-          whySelectYou: form.whySelectYou,
-          joinIfNotWinner: form.joinIfNotWinner as (typeof JOIN_ANSWERS)[number],
-          consent: true,
-          sourceUrl: window.location.href.slice(0, 1000),
-          utm: readUtm(),
-        },
-      });
-      if (res.ok) {
-        void trackMetaConversion("Lead", { sessionKey: "tdc_giveaway_application" });
-        void trackFBCustomOnce("GiveawayApplication", "custom:giveaway_application", "persistent");
-        setDone(true);
-        window.scrollTo({ top: 0, behavior: "smooth" });
-      } else if (res.reason === "closed") {
-        setErrors({ form: "Applications band ho chuki hain — winner ka elaan ho chuka hai." });
-      } else if (res.reason === "duplicate") {
-        setErrors({
-          form: "Is WhatsApp number se pehle hi application jama ho chuki hai. Har shakhs sirf ek dafa apply kar sakta hai.",
-        });
-      } else if (res.reason === "invalid_whatsapp") {
-        setErrors({ whatsapp: "Sahi WhatsApp number likhein (maslan 0300 1234567)" });
-      } else {
-        setErrors({ form: "Kuch masla aa gaya. Barah-e-karam dobara koshish karein." });
-      }
-    } catch {
-      setErrors({ form: "Kuch masla aa gaya. Internet check kar ke dobara koshish karein." });
-    } finally {
-      setSubmitting(false);
-    }
-  };
-
+  const [wizardOpen, setWizardOpen] = useState(false);
   const closed = useTimeLeft(ANNOUNCE_AT_MS)?.ended ?? false;
-
-  if (done) return <SuccessScreen name={form.fullName.trim().split(" ")[0] ?? ""} />;
+  const start = () => setWizardOpen(true);
 
   return (
     <div className="flex min-h-screen flex-col bg-tint">
       <header className="border-b border-border bg-background">
         <div className="mx-auto flex max-w-5xl items-center justify-between px-5 py-4">
           <TdcLogo />
-          <a
-            href="#apply"
+          <button
+            type="button"
+            onClick={start}
             className="hidden rounded-full bg-brand-gradient px-5 py-2 text-sm font-bold text-primary-foreground sm:inline-block"
           >
             Abhi Apply Karein
-          </a>
+          </button>
         </div>
       </header>
 
@@ -335,12 +197,13 @@ function GiveawayPage() {
               ))}
             </div>
             <GiveawayCountdown inverse />
-            <a
-              href="#apply"
+            <button
+              type="button"
+              onClick={start}
               className="mt-2 inline-flex items-center gap-2 rounded-2xl bg-white px-8 py-4 text-lg font-extrabold text-navy shadow-card"
             >
-              Form Bharein aur Apply Karein <ArrowDown className="h-5 w-5" />
-            </a>
+              Form Bharein aur Apply Karein <ArrowRight className="h-5 w-5" />
+            </button>
           </div>
         </section>
 
@@ -418,287 +281,483 @@ function GiveawayPage() {
           </div>
         </section>
 
-        {/* Form */}
-        <section id="apply" className="scroll-mt-4 px-5 pb-16">
-          <div className="mx-auto max-w-2xl rounded-3xl bg-card p-6 shadow-card sm:p-10">
-            <div className="flex items-center gap-3">
-              <span className="grid h-12 w-12 place-items-center rounded-2xl bg-tint text-brand">
-                <ClipboardList className="h-6 w-6" />
-              </span>
-              <div>
-                <h2 className="text-2xl font-extrabold text-navy">Giveaway Application Form</h2>
-                <p className="text-sm font-semibold text-brand">
-                  Sirf 1 winner — apne jawabat dil se likhein.
-                </p>
-                <p className="text-sm text-muted-foreground">
-                  Sirf 2–3 minute lagenge. * wale sawal zaroori hain. Aakhri mauqa: {ANNOUNCE_LABEL}
-                  .
-                </p>
-              </div>
-            </div>
-
+        {/* Apply */}
+        <section id="apply" className="px-5 pb-16">
+          <div className="mx-auto flex max-w-2xl flex-col items-center gap-4 rounded-3xl bg-card p-7 text-center shadow-card sm:p-10">
+            <span className="grid h-14 w-14 place-items-center rounded-2xl bg-tint text-brand">
+              <ClipboardList className="h-7 w-7" />
+            </span>
+            <h2 className="text-2xl font-extrabold text-navy sm:text-3xl">
+              Giveaway Application Form
+            </h2>
+            <p className="font-semibold text-brand">Sirf 1 winner — apne jawabat dil se likhein.</p>
+            <p className="text-muted-foreground">
+              Ek waqt mein ek sawal — sirf 2–3 minute lagenge. Aakhri mauqa: {ANNOUNCE_LABEL}.
+            </p>
             {closed ? (
-              <p className="mt-8 rounded-2xl bg-tint p-6 text-center text-lg font-semibold text-navy">
+              <p className="rounded-2xl bg-tint p-5 text-lg font-semibold text-navy">
                 Applications band ho chuki hain aur winner ka elaan ho chuka hai. Shirkat ka bohat
                 shukriya!
               </p>
             ) : (
-              <form className="mt-8 space-y-8" onSubmit={submit} noValidate>
-                <Group title="1. Aap ki maloomat">
-                  <TextQ
-                    id="fullName"
-                    label="Poora naam"
-                    value={form.fullName}
-                    onChange={(v) => set("fullName", v)}
-                    error={errors.fullName}
-                    autoComplete="name"
-                  />
-                  <TextQ
-                    id="whatsapp"
-                    label="WhatsApp number"
-                    hint="Isi number par winner ka elaan aur rabta hoga"
-                    value={form.whatsapp}
-                    onChange={(v) => set("whatsapp", v)}
-                    error={errors.whatsapp}
-                    inputMode="tel"
-                    placeholder="0300 1234567"
-                    autoComplete="tel"
-                  />
-                  <div className="grid gap-5 sm:grid-cols-2">
-                    <TextQ
-                      id="city"
-                      label="Shehar"
-                      value={form.city}
-                      onChange={(v) => set("city", v)}
-                      error={errors.city}
-                      placeholder="Maslan Karachi"
-                    />
-                    <TextQ
-                      id="age"
-                      label="Umar (saal)"
-                      value={form.age}
-                      onChange={(v) => set("age", v.replace(/\D/g, "").slice(0, 3))}
-                      error={errors.age}
-                      inputMode="numeric"
-                      placeholder="Maslan 45"
-                    />
-                  </div>
-                  <ChoiceQ
-                    id="gender"
-                    label="Aap"
-                    options={["Mard", "Aurat"]}
-                    value={form.gender}
-                    onChange={(v) => set("gender", v as Form["gender"])}
-                    error={errors.gender}
-                  />
-                </Group>
-
-                <Group title="2. Aap ki sugar ke baare mein">
-                  <ChoiceQ
-                    id="diabetesType"
-                    label="Aap ko kis qisam ki sugar hai?"
-                    options={DIABETES_TYPES}
-                    value={form.diabetesType}
-                    onChange={(v) => set("diabetesType", v)}
-                    error={errors.diabetesType}
-                  />
-                  <ChoiceQ
-                    id="diabetesDuration"
-                    label="Sugar kitne arse se hai?"
-                    options={DIABETES_DURATIONS}
-                    value={form.diabetesDuration}
-                    onChange={(v) => set("diabetesDuration", v)}
-                    error={errors.diabetesDuration}
-                  />
-                  <ChoiceQ
-                    id="medication"
-                    label="Abhi sugar ki kaun si dawai le rahe hain?"
-                    options={MEDICATIONS}
-                    value={form.medication}
-                    onChange={(v) => set("medication", v)}
-                    error={errors.medication}
-                  />
-                  <TextQ
-                    id="lastSugarReading"
-                    label="Aakhri HbA1c ya fasting sugar kitni thi?"
-                    optional
-                    hint="Agar yaad nahi to khaali chhor dein"
-                    value={form.lastSugarReading}
-                    onChange={(v) => set("lastSugarReading", v)}
-                    placeholder="Maslan HbA1c 8.5 ya fasting 180"
-                  />
-                  <div id="q-biggestChallenges">
-                    <Label>Sugar control karne mein sab se bari mushkil kya hai?</Label>
-                    <p className="mt-1 text-sm text-muted-foreground">
-                      Ek se zyada chun sakte hain
-                    </p>
-                    <div className="mt-3 grid gap-2 sm:grid-cols-2">
-                      {CHALLENGES.map((c) => {
-                        const on = form.biggestChallenges.includes(c);
-                        return (
-                          <button
-                            key={c}
-                            type="button"
-                            onClick={() => toggleChallenge(c)}
-                            aria-pressed={on}
-                            className={
-                              "flex min-h-12 items-center gap-2 rounded-2xl border-2 px-4 py-3 text-left font-semibold transition " +
-                              (on
-                                ? "border-brand bg-tint text-navy"
-                                : "border-border bg-background text-foreground hover:border-brand/50")
-                            }
-                          >
-                            <span
-                              className={
-                                "grid h-5 w-5 shrink-0 place-items-center rounded-md border-2 " +
-                                (on
-                                  ? "border-brand bg-brand text-primary-foreground"
-                                  : "border-border")
-                              }
-                            >
-                              {on ? <CheckCircle2 className="h-4 w-4" /> : null}
-                            </span>
-                            {c}
-                          </button>
-                        );
-                      })}
-                    </div>
-                    <ErrorText>{errors.biggestChallenges}</ErrorText>
-                  </div>
-                </Group>
-
-                <Group title="3. Aap kyun?">
-                  <ChoiceQ
-                    id="commitment"
-                    label="Kya aap 90 din tak program follow karne ke liye tayyar hain?"
-                    options={COMMITMENTS}
-                    value={form.commitment}
-                    onChange={(v) => set("commitment", v)}
-                    error={errors.commitment}
-                  />
-                  <div id="q-whySelectYou">
-                    <Label>Hum aap ko hi kyun select karein?</Label>
-                    <p className="mt-1 text-sm text-muted-foreground">
-                      Apni kahani apne alfaaz mein likhein — sugar ne aap ki zindagi par kya asar
-                      dala hai aur aap yeh program kyun jeetna chahte hain. Yahi sawal winner chunne
-                      mein sab se ahem hai.
-                    </p>
-                    <textarea
-                      rows={5}
-                      value={form.whySelectYou}
-                      onChange={(e) => set("whySelectYou", e.target.value.slice(0, 1500))}
-                      className="mt-3 w-full rounded-2xl border-2 border-input bg-background px-4 py-3 text-base outline-none focus:border-brand"
-                      placeholder="Yahan likhein... (Urdu, Roman Urdu ya English — jis mein aasani ho)"
-                    />
-                    <div className="mt-1 flex justify-between text-xs text-muted-foreground">
-                      <ErrorText>{errors.whySelectYou}</ErrorText>
-                      <span>{form.whySelectYou.length}/1500</span>
-                    </div>
-                  </div>
-                  <ChoiceQ
-                    id="joinIfNotWinner"
-                    label="Agar aap winner na ban sakein, to kya aap phir bhi yeh program join karna chahenge?"
-                    options={JOIN_ANSWERS}
-                    value={form.joinIfNotWinner}
-                    onChange={(v) => set("joinIfNotWinner", v)}
-                    error={errors.joinIfNotWinner}
-                  />
-                </Group>
-
-                <div id="q-consent">
-                  <label className="flex cursor-pointer items-start gap-3 rounded-2xl bg-tint p-4">
-                    <input
-                      type="checkbox"
-                      checked={form.consent}
-                      onChange={(e) => set("consent", e.target.checked)}
-                      className="mt-1 h-5 w-5 accent-[var(--brand)]"
-                    />
-                    <span className="text-sm font-medium text-navy">
-                      Main ijazat deta/deti hoon ke The Diabetes Centre ki team giveaway aur program
-                      ke silsile mein mujh se WhatsApp par rabta kare.
-                    </span>
-                  </label>
-                  <ErrorText>{errors.consent}</ErrorText>
-                </div>
-
-                {errors.form ? (
-                  <p className="rounded-2xl border border-destructive/40 bg-destructive/10 p-4 text-sm font-semibold text-destructive">
-                    {errors.form}
-                  </p>
-                ) : null}
-
-                <button
-                  type="submit"
-                  disabled={submitting}
-                  className="inline-flex min-h-14 w-full items-center justify-center gap-2 rounded-2xl bg-brand-gradient px-6 py-4 text-lg font-extrabold text-primary-foreground shadow-card disabled:opacity-70"
-                >
-                  {submitting ? (
-                    <Loader2 className="h-5 w-5 animate-spin" />
-                  ) : (
-                    <Gift className="h-5 w-5" />
-                  )}
-                  {submitting ? "Jama ho raha hai..." : "Meri Application Jama Karein"}
-                </button>
-
-                <p className="flex items-start gap-2 text-xs text-muted-foreground">
-                  <ShieldCheck className="mt-0.5 h-4 w-4 shrink-0" />
-                  Aap ki maloomat mehfooz rahegi aur sirf TDC ki team dekhegi. Yeh program aap ke
-                  doctor ke ilaj ki jagah nahi leta — apni dawai doctor ke mashware ke baghair band
-                  na karein.
-                </p>
-              </form>
+              <button
+                type="button"
+                onClick={start}
+                className="inline-flex min-h-14 w-full items-center justify-center gap-2 rounded-2xl bg-brand-gradient px-6 py-4 text-lg font-extrabold text-primary-foreground shadow-card"
+              >
+                <Gift className="h-5 w-5" /> Form Shuru Karein
+              </button>
             )}
           </div>
         </section>
       </main>
 
-      <FloatingWhatsApp />
+      {wizardOpen && !closed ? <ApplicationWizard onClose={() => setWizardOpen(false)} /> : null}
+      {wizardOpen ? null : <FloatingWhatsApp />}
       <SiteFooter />
     </div>
   );
 }
 
-function SuccessScreen({ name }: { name: string }) {
+type StepKey = keyof Form;
+type Step =
+  | {
+      key: StepKey;
+      kind: "text";
+      label: string;
+      hint?: string;
+      placeholder?: string;
+      inputMode?: "tel" | "numeric" | "text";
+      autoComplete?: string;
+      optional?: boolean;
+    }
+  | { key: StepKey; kind: "choice"; label: string; hint?: string; options: readonly string[] }
+  | { key: StepKey; kind: "multi"; label: string; hint?: string; options: readonly string[] }
+  | { key: StepKey; kind: "long"; label: string; hint?: string; placeholder?: string }
+  | { key: StepKey; kind: "consent"; label: string };
+
+const STEPS: Step[] = [
+  {
+    key: "fullName",
+    kind: "text",
+    label: "Aap ka poora naam kya hai?",
+    placeholder: "Apna naam likhein",
+    autoComplete: "name",
+  },
+  {
+    key: "whatsapp",
+    kind: "text",
+    label: "Aap ka WhatsApp number?",
+    hint: "Isi number par winner ka elaan aur rabta hoga",
+    placeholder: "0300 1234567",
+    inputMode: "tel",
+    autoComplete: "tel",
+  },
+  {
+    key: "city",
+    kind: "text",
+    label: "Aap kis shehar mein rehte hain?",
+    placeholder: "Maslan Karachi",
+  },
+  {
+    key: "age",
+    kind: "text",
+    label: "Aap ki umar kitni hai?",
+    placeholder: "Maslan 45",
+    inputMode: "numeric",
+  },
+  { key: "gender", kind: "choice", label: "Aap mard hain ya aurat?", options: ["Mard", "Aurat"] },
+  {
+    key: "diabetesType",
+    kind: "choice",
+    label: "Aap ko kis qisam ki sugar hai?",
+    options: DIABETES_TYPES,
+  },
+  {
+    key: "diabetesDuration",
+    kind: "choice",
+    label: "Sugar kitne arse se hai?",
+    options: DIABETES_DURATIONS,
+  },
+  {
+    key: "medication",
+    kind: "choice",
+    label: "Abhi sugar ki kaun si dawai le rahe hain?",
+    options: MEDICATIONS,
+  },
+  {
+    key: "hba1c",
+    kind: "choice",
+    label: "Aap ki aakhri HbA1c kitni thi?",
+    hint: "HbA1c 3 mahine ki average sugar ka test hai",
+    options: HBA1C_OPTIONS,
+  },
+  {
+    key: "lastSugarReading",
+    kind: "text",
+    label: "Aakhri fasting sugar kitni thi?",
+    hint: "Agar yaad nahi to 'Aage' daba dein",
+    placeholder: "Maslan 180",
+    optional: true,
+  },
+  {
+    key: "biggestChallenges",
+    kind: "multi",
+    label: "Sugar control karne mein sab se bari mushkil kya hai?",
+    hint: "Ek se zyada chun sakte hain",
+    options: CHALLENGES,
+  },
+  {
+    key: "commitment",
+    kind: "choice",
+    label: "Kya aap 90 din tak program follow karne ke liye tayyar hain?",
+    options: COMMITMENTS,
+  },
+  {
+    key: "whySelectYou",
+    kind: "long",
+    label: "Hum aap ko hi kyun select karein?",
+    hint: "Apni kahani apne alfaaz mein likhein — sugar ne aap ki zindagi par kya asar dala hai aur aap yeh program kyun jeetna chahte hain. Yahi sawal winner chunne mein sab se ahem hai.",
+    placeholder: "Yahan likhein... (Urdu, Roman Urdu ya English — jis mein aasani ho)",
+  },
+  {
+    key: "joinIfNotWinner",
+    kind: "choice",
+    label: "Agar aap winner na ban sakein, to kya aap phir bhi yeh program join karna chahenge?",
+    options: JOIN_ANSWERS,
+  },
+  { key: "consent", kind: "consent", label: "Aakhri qadam" },
+];
+
+function ApplicationWizard({ onClose }: { onClose: () => void }) {
+  const navigate = useNavigate();
+  const [form, setForm] = useState<Form>(EMPTY);
+  const [i, setI] = useState(0);
+  const [error, setError] = useState<string | undefined>();
+  const [submitting, setSubmitting] = useState(false);
+  const step = STEPS[i]!;
+  const last = i === STEPS.length - 1;
+
+  useEffect(() => {
+    const prev = document.body.style.overflow;
+    document.body.style.overflow = "hidden";
+    return () => {
+      document.body.style.overflow = prev;
+    };
+  }, []);
+
+  const set = <K extends keyof Form>(key: K, value: Form[K]) => {
+    setForm((f) => ({ ...f, [key]: value }));
+    setError(undefined);
+  };
+
+  const goNext = (f: Form = form) => {
+    const err = validate(f)[step.key];
+    if (err) return setError(err);
+    setError(undefined);
+    if (last) void submit(f);
+    else setI((n) => n + 1);
+  };
+  const goBack = () => {
+    setError(undefined);
+    if (i === 0) onClose();
+    else setI((n) => n - 1);
+  };
+
+  const pick = (value: string) => {
+    const next = { ...form, [step.key]: value } as Form;
+    setForm(next);
+    setError(undefined);
+    // Single-choice answers move on automatically after a short beat.
+    window.setTimeout(() => setI((n) => (n === i && !last ? n + 1 : n)), 250);
+  };
+
+  const submit = async (f: Form) => {
+    setSubmitting(true);
+    try {
+      const res = await submitGiveawayApplication({
+        data: {
+          fullName: f.fullName,
+          whatsapp: f.whatsapp,
+          city: f.city,
+          age: Number(f.age),
+          gender: f.gender as "Mard" | "Aurat",
+          diabetesType: f.diabetesType as (typeof DIABETES_TYPES)[number],
+          diabetesDuration: f.diabetesDuration as (typeof DIABETES_DURATIONS)[number],
+          medication: f.medication as (typeof MEDICATIONS)[number],
+          hba1c: f.hba1c as (typeof HBA1C_OPTIONS)[number],
+          ...(f.lastSugarReading.trim() ? { lastSugarReading: f.lastSugarReading } : {}),
+          biggestChallenges: f.biggestChallenges as (typeof CHALLENGES)[number][],
+          commitment: f.commitment as (typeof COMMITMENTS)[number],
+          whySelectYou: f.whySelectYou,
+          joinIfNotWinner: f.joinIfNotWinner as (typeof JOIN_ANSWERS)[number],
+          consent: true,
+          sourceUrl: window.location.href.slice(0, 1000),
+          utm: readUtm(),
+        },
+      });
+      if (res.ok) {
+        try {
+          window.sessionStorage.setItem("tdc_giveaway_name", f.fullName.trim().split(" ")[0] ?? "");
+        } catch {
+          /* ignore */
+        }
+        await Promise.race([
+          trackMetaConversion("Lead", { sessionKey: "tdc_giveaway_application" }),
+          new Promise((r) => window.setTimeout(r, 1500)),
+        ]);
+        void trackFBCustomOnce("GiveawayApplication", "custom:giveaway_application", "persistent");
+        await navigate({ to: "/giveaway-shukriya" });
+        return;
+      }
+      if (res.reason === "duplicate") {
+        setError(
+          "Is WhatsApp number se pehle hi application jama ho chuki hai. Har shakhs sirf ek dafa apply kar sakta hai.",
+        );
+      } else if (res.reason === "invalid_whatsapp") {
+        setI(STEPS.findIndex((s) => s.key === "whatsapp"));
+        setError("Sahi WhatsApp number likhein (maslan 0300 1234567)");
+      } else if (res.reason === "closed") {
+        setError("Applications band ho chuki hain — winner ka elaan ho chuka hai.");
+      } else {
+        setError("Kuch masla aa gaya. Barah-e-karam dobara koshish karein.");
+      }
+    } catch {
+      setError("Kuch masla aa gaya. Internet check kar ke dobara koshish karein.");
+    } finally {
+      setSubmitting(false);
+    }
+  };
+
+  const progress = Math.round(((i + 1) / STEPS.length) * 100);
+  const value = form[step.key];
+
   return (
-    <div className="flex min-h-screen flex-col bg-tint">
-      <header className="border-b border-border bg-background">
-        <div className="mx-auto flex max-w-5xl items-center px-5 py-4">
-          <TdcLogo />
-        </div>
-      </header>
-      <main className="flex flex-1 items-center justify-center px-5 py-16">
-        <div className="w-full max-w-xl rounded-3xl bg-card p-8 text-center shadow-card sm:p-10">
-          <span className="mx-auto grid h-16 w-16 place-items-center rounded-full bg-emerald-100 text-emerald-600">
-            <CheckCircle2 className="h-9 w-9" />
-          </span>
-          <h1 className="mt-5 text-3xl font-extrabold text-navy">
-            Shukriya{name ? `, ${name}` : ""}!
-          </h1>
-          <p className="mt-3 text-lg text-muted-foreground">
-            Aap ki giveaway application humein mil gayi hai. TDC ki team har application khud
-            parhegi, aur winner ka elaan {ANNOUNCE_LABEL} ko kiya jayega.
-          </p>
-          <p className="mt-3 font-semibold text-navy">
-            Apna WhatsApp on rakhein — hum aap se jald rabta karenge.
-          </p>
-          <div className="mt-6 flex justify-center">
-            <GiveawayCountdown />
-          </div>
-          <a
-            href={WHATSAPP_COMMUNITY_LINK}
-            target="_blank"
-            rel="noopener noreferrer"
-            className="mt-7 inline-flex min-h-13 w-full items-center justify-center gap-2 rounded-2xl bg-[#25D366] px-6 py-4 text-lg font-bold text-white"
+    <div
+      className="fixed inset-0 z-[100] flex flex-col bg-tint"
+      role="dialog"
+      aria-modal="true"
+      aria-label="Giveaway application form"
+    >
+      <div className="border-b border-border bg-background">
+        <div className="mx-auto flex max-w-2xl items-center justify-between gap-3 px-5 py-3">
+          <button
+            type="button"
+            onClick={goBack}
+            className="inline-flex items-center gap-1 text-sm font-bold text-navy"
           >
-            <WhatsAppIcon className="h-5 w-5" /> TDC WhatsApp Community Join Karein
-          </a>
-          <p className="mt-3 text-sm text-muted-foreground">
-            Sugar control ki muft maloomat aur giveaway ki updates ke liye.
-          </p>
+            <ArrowLeft className="h-4 w-4" /> {i === 0 ? "Wapas" : "Pichla"}
+          </button>
+          <span className="text-sm font-bold text-muted-foreground">
+            Sawal {i + 1} / {STEPS.length}
+          </span>
+          <button
+            type="button"
+            onClick={onClose}
+            aria-label="Band karein"
+            className="grid h-9 w-9 place-items-center rounded-full hover:bg-tint"
+          >
+            <X className="h-5 w-5" />
+          </button>
         </div>
-      </main>
-      <SiteFooter />
+        <div className="h-1.5 bg-tint">
+          <div
+            className="h-full bg-brand-gradient transition-all"
+            style={{ width: progress + "%" }}
+          />
+        </div>
+      </div>
+
+      <form
+        className="flex flex-1 overflow-y-auto"
+        onSubmit={(e) => {
+          e.preventDefault();
+          goNext();
+        }}
+        noValidate
+      >
+        <div
+          key={step.key}
+          className="mx-auto flex w-full max-w-2xl flex-col justify-center px-5 py-8 animate-in fade-in slide-in-from-right-4 duration-300"
+        >
+          <h2 className="text-2xl font-extrabold leading-snug text-navy sm:text-3xl">
+            {step.kind === "consent" ? "Bas aakhri qadam!" : step.label}
+            {"optional" in step && step.optional ? (
+              <span className="ml-2 align-middle text-base font-semibold text-muted-foreground">
+                (ikhtiyari)
+              </span>
+            ) : null}
+          </h2>
+          {"hint" in step && step.hint ? (
+            <p className="mt-2 text-muted-foreground">{step.hint}</p>
+          ) : null}
+
+          <div className="mt-6">
+            {step.kind === "text" ? (
+              <input
+                autoFocus
+                value={value as string}
+                onChange={(e) =>
+                  set(
+                    step.key,
+                    (step.key === "age"
+                      ? e.target.value.replace(/\D/g, "").slice(0, 3)
+                      : e.target.value) as never,
+                  )
+                }
+                placeholder={step.placeholder}
+                inputMode={step.inputMode}
+                autoComplete={step.autoComplete}
+                className={
+                  "min-h-14 w-full rounded-2xl border-2 bg-background px-4 py-3 text-lg outline-none focus:border-brand " +
+                  (error ? "border-destructive" : "border-input")
+                }
+              />
+            ) : null}
+
+            {step.kind === "long" ? (
+              <>
+                <textarea
+                  autoFocus
+                  rows={6}
+                  value={value as string}
+                  onChange={(e) => set(step.key, e.target.value.slice(0, 1500) as never)}
+                  placeholder={step.placeholder}
+                  className={
+                    "w-full rounded-2xl border-2 bg-background px-4 py-3 text-lg outline-none focus:border-brand " +
+                    (error ? "border-destructive" : "border-input")
+                  }
+                />
+                <p className="mt-1 text-right text-xs text-muted-foreground">
+                  {(value as string).length}/1500
+                </p>
+              </>
+            ) : null}
+
+            {step.kind === "choice" ? (
+              <div className="grid gap-3" role="radiogroup" aria-label={step.label}>
+                {step.options.map((o) => (
+                  <OptionButton key={o} on={value === o} radio onClick={() => pick(o)}>
+                    {o}
+                  </OptionButton>
+                ))}
+              </div>
+            ) : null}
+
+            {step.kind === "multi" ? (
+              <div className="grid gap-3">
+                {step.options.map((o) => {
+                  const list = value as string[];
+                  const on = list.includes(o);
+                  return (
+                    <OptionButton
+                      key={o}
+                      on={on}
+                      onClick={() =>
+                        set(step.key, (on ? list.filter((x) => x !== o) : [...list, o]) as never)
+                      }
+                    >
+                      {o}
+                    </OptionButton>
+                  );
+                })}
+              </div>
+            ) : null}
+
+            {step.kind === "consent" ? (
+              <label className="flex cursor-pointer items-start gap-3 rounded-2xl border-2 border-border bg-background p-5">
+                <input
+                  type="checkbox"
+                  checked={form.consent}
+                  onChange={(e) => set("consent", e.target.checked)}
+                  className="mt-1 h-6 w-6 accent-[var(--brand)]"
+                />
+                <span className="text-lg font-semibold text-navy">
+                  Main ijazat deta/deti hoon ke The Diabetes Centre ki team giveaway aur program ke
+                  silsile mein mujh se WhatsApp par rabta kare.
+                </span>
+              </label>
+            ) : null}
+          </div>
+
+          {error ? (
+            <p className="mt-4 rounded-2xl border border-destructive/40 bg-destructive/10 p-4 text-sm font-semibold text-destructive">
+              {error}
+            </p>
+          ) : null}
+
+          {step.kind !== "choice" ? (
+            <button
+              type="submit"
+              disabled={submitting}
+              className="mt-6 inline-flex min-h-14 w-full items-center justify-center gap-2 rounded-2xl bg-brand-gradient px-6 py-4 text-lg font-extrabold text-primary-foreground shadow-card disabled:opacity-70"
+            >
+              {submitting ? <Loader2 className="h-5 w-5 animate-spin" /> : null}
+              {submitting
+                ? "Jama ho raha hai..."
+                : last
+                  ? "Meri Application Jama Karein"
+                  : step.kind === "text" && step.optional && !(value as string).trim()
+                    ? "Chhor dein / Aage"
+                    : "Aage"}
+              {!submitting && !last ? <ArrowRight className="h-5 w-5" /> : null}
+            </button>
+          ) : null}
+
+          {last ? (
+            <p className="mt-4 flex items-start gap-2 text-xs text-muted-foreground">
+              <ShieldCheck className="mt-0.5 h-4 w-4 shrink-0" />
+              Aap ki maloomat mehfooz rahegi aur sirf TDC ki team dekhegi. Yeh program aap ke doctor
+              ke ilaj ki jagah nahi leta — apni dawai doctor ke mashware ke baghair band na karein.
+            </p>
+          ) : null}
+        </div>
+      </form>
     </div>
+  );
+}
+
+function OptionButton({
+  on,
+  radio,
+  onClick,
+  children,
+}: {
+  on: boolean;
+  radio?: boolean;
+  onClick: () => void;
+  children: ReactNode;
+}) {
+  return (
+    <button
+      type="button"
+      role={radio ? "radio" : "checkbox"}
+      aria-checked={on}
+      onClick={onClick}
+      className={
+        "flex min-h-14 items-center gap-3 rounded-2xl border-2 px-5 py-3 text-left text-lg font-semibold transition " +
+        (on
+          ? "border-brand bg-background text-navy shadow-card"
+          : "border-border bg-background text-foreground hover:border-brand/50")
+      }
+    >
+      <span
+        className={
+          "grid h-6 w-6 shrink-0 place-items-center border-2 " +
+          (radio ? "rounded-full " : "rounded-md ") +
+          (on ? "border-brand bg-brand text-primary-foreground" : "border-border")
+        }
+      >
+        {on ? (
+          radio ? (
+            <span className="h-2.5 w-2.5 rounded-full bg-white" />
+          ) : (
+            <Check className="h-4 w-4" />
+          )
+        ) : null}
+      </span>
+      {children}
+    </button>
   );
 }
 
@@ -783,126 +842,6 @@ function InfoCard({
       <ul className="mt-4 list-disc space-y-2 pl-5 text-foreground marker:text-brand">
         {children}
       </ul>
-    </div>
-  );
-}
-
-function Group({ title, children }: { title: string; children: ReactNode }) {
-  return (
-    <fieldset className="space-y-5">
-      <legend className="mb-1 text-lg font-extrabold text-brand">{title}</legend>
-      {children}
-    </fieldset>
-  );
-}
-
-function Label({ children, optional }: { children: ReactNode; optional?: boolean | undefined }) {
-  return (
-    <span className="block text-base font-bold text-navy">
-      {children}
-      {optional ? (
-        <span className="ml-1 text-sm font-normal text-muted-foreground">(ikhtiyari)</span>
-      ) : (
-        <span className="text-destructive"> *</span>
-      )}
-    </span>
-  );
-}
-
-function ErrorText({ children }: { children?: ReactNode }) {
-  return children ? (
-    <p className="mt-1.5 text-sm font-semibold text-destructive">{children}</p>
-  ) : null;
-}
-
-function TextQ({
-  id,
-  label,
-  hint,
-  value,
-  onChange,
-  error,
-  optional,
-  ...input
-}: {
-  id: string;
-  label: string;
-  hint?: string;
-  value: string;
-  onChange: (v: string) => void;
-  error?: string | undefined;
-  optional?: boolean;
-  placeholder?: string;
-  inputMode?: "tel" | "numeric" | "text";
-  autoComplete?: string;
-}) {
-  return (
-    <label id={`q-${id}`} className="block">
-      <Label optional={optional}>{label}</Label>
-      {hint ? <span className="mt-1 block text-sm text-muted-foreground">{hint}</span> : null}
-      <input
-        value={value}
-        onChange={(e) => onChange(e.target.value)}
-        className={
-          "mt-2 min-h-12 w-full rounded-2xl border-2 bg-background px-4 py-3 text-base outline-none focus:border-brand " +
-          (error ? "border-destructive" : "border-input")
-        }
-        {...input}
-      />
-      <ErrorText>{error}</ErrorText>
-    </label>
-  );
-}
-
-function ChoiceQ({
-  id,
-  label,
-  options,
-  value,
-  onChange,
-  error,
-}: {
-  id: string;
-  label: string;
-  options: readonly string[];
-  value: string;
-  onChange: (v: string) => void;
-  error?: string | undefined;
-}) {
-  return (
-    <div id={`q-${id}`} role="radiogroup" aria-label={label}>
-      <Label>{label}</Label>
-      <div className={"mt-3 grid gap-2 " + (options.length > 2 ? "sm:grid-cols-2" : "grid-cols-2")}>
-        {options.map((o) => {
-          const on = value === o;
-          return (
-            <button
-              key={o}
-              type="button"
-              role="radio"
-              aria-checked={on}
-              onClick={() => onChange(o)}
-              className={
-                "flex min-h-12 items-center gap-2 rounded-2xl border-2 px-4 py-3 text-left font-semibold transition " +
-                (on
-                  ? "border-brand bg-tint text-navy"
-                  : "border-border bg-background text-foreground hover:border-brand/50")
-              }
-            >
-              <span
-                className={
-                  "grid h-5 w-5 shrink-0 place-items-center rounded-full border-2 " +
-                  (on ? "border-brand" : "border-border")
-                }
-              >
-                {on ? <span className="h-2.5 w-2.5 rounded-full bg-brand" /> : null}
-              </span>
-              {o}
-            </button>
-          );
-        })}
-      </div>
-      <ErrorText>{error}</ErrorText>
     </div>
   );
 }

@@ -54,6 +54,7 @@ export type Database = {
           diabetes_type: string
           full_name: string
           gender: string | null
+          hba1c: string
           id: string
           join_if_not_winner: string
           last_sugar_reading: string | null
@@ -76,6 +77,7 @@ export type Database = {
           diabetes_type: string
           full_name: string
           gender?: string | null
+          hba1c?: string
           id?: string
           join_if_not_winner: string
           last_sugar_reading?: string | null
@@ -98,6 +100,7 @@ export type Database = {
           diabetes_type?: string
           full_name?: string
           gender?: string | null
+          hba1c?: string
           id?: string
           join_if_not_winner?: string
           last_sugar_reading?: string | null

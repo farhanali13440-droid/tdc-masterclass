@@ -34,6 +34,13 @@ export const CHALLENGES = [
   "Thakan aur kamzori",
   "Sahi rehnumai (guidance) nahi milti",
 ] as const;
+export const HBA1C_OPTIONS = [
+  "7 se kam",
+  "7 se 8",
+  "8 se 10",
+  "10 se zyada",
+  "Yaad nahi / kabhi test nahi karwaya",
+] as const;
 export const COMMITMENTS = [
   "Haan, main 90 din poori tarah follow karunga/karungi",
   "Koshish karunga/karungi",
@@ -61,6 +68,7 @@ const applicationSchema = z.object({
   diabetesType: z.enum(DIABETES_TYPES),
   diabetesDuration: z.enum(DIABETES_DURATIONS),
   medication: z.enum(MEDICATIONS),
+  hba1c: z.enum(HBA1C_OPTIONS),
   lastSugarReading: z.string().trim().max(80).optional(),
   biggestChallenges: z.array(z.enum(CHALLENGES)).min(1).max(CHALLENGES.length),
   commitment: z.enum(COMMITMENTS),
@@ -92,6 +100,7 @@ export const submitGiveawayApplication = createServerFn({ method: "POST" })
       diabetes_type: data.diabetesType,
       diabetes_duration: data.diabetesDuration,
       medication: data.medication,
+      hba1c: data.hba1c,
       last_sugar_reading: data.lastSugarReading?.trim() || null,
       biggest_challenges: data.biggestChallenges,
       commitment: data.commitment,
