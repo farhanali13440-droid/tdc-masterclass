@@ -1,15 +1,11 @@
 import { createFileRoute, useNavigate } from "@tanstack/react-router";
 import {
-  Apple,
   ArrowLeft,
   ArrowRight,
   Check,
   CheckCircle2,
   ClipboardList,
-  Dumbbell,
   Gift,
-  MessageCircle,
-  Stethoscope,
   Loader2,
   ShieldCheck,
   PartyPopper,
@@ -30,6 +26,7 @@ import {
 } from "@/components/tdc/giveaway-countdown";
 import { FloatingWhatsApp } from "@/components/tdc/event";
 import { SiteFooter } from "@/components/tdc/site";
+import { ValueStack } from "@/components/tdc/value-stack";
 import {
   ANNOUNCE_AT_MS,
   CHALLENGES,
@@ -230,58 +227,18 @@ function GiveawayPage() {
           </div>
         </section>
 
-        {/* What the program includes */}
+        {/* Value stack */}
         <section className="px-5 py-14">
           <div className="mx-auto max-w-5xl">
             <h2 className="text-center text-2xl font-extrabold text-navy sm:text-3xl">
-              Program mein kya milega?
+              Winner ko kya kya milega?
             </h2>
             <p className="mx-auto mt-3 max-w-2xl text-center text-muted-foreground">
               Yeh sirf ek diet chart nahi — doctor, nutritionist aur coach, poore 90 din aap ke
-              saath.
+              saath. Dekhiye is program mein kya kya shamil hai:
             </p>
-            <div className="mt-8 grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
-              <Feature
-                step={1}
-                icon={<Stethoscope className="h-6 w-6" />}
-                title="Diabetologist se Consultation"
-              >
-                Program ki shuruaat diabetes ke specialist doctor ke saath consultation se hoti hai.
-              </Feature>
-              <Feature
-                step={2}
-                icon={<Apple className="h-6 w-6" />}
-                title="Nutritionist aur Diet Plan"
-              >
-                Nutritionist se consultation, jo aap ke liye aap ka apna diet plan bana kar deta
-                hai.
-              </Feature>
-              <Feature
-                step={3}
-                icon={<MessageCircle className="h-6 w-6" />}
-                title="Rozana WhatsApp Coaching"
-              >
-                Aap ko WhatsApp community mein shamil kiya jata hai, jahan nutrition coach rozana
-                aap ki report leta hai, aap ko feedback deta hai aur coaching karta hai.
-              </Feature>
-              <Feature
-                step={4}
-                icon={<ClipboardList className="h-6 w-6" />}
-                title="Har Hafte Progress Report"
-              >
-                Har hafte aap ko aap ki progress ki report di jati hai.
-              </Feature>
-              <Feature step={5} icon={<Dumbbell className="h-6 w-6" />} title="Exercise mein Madad">
-                Exercise shuru karne aur jaari rakhne mein poori rehnumai aur madad.
-              </Feature>
-              <div className="flex flex-col justify-center rounded-3xl bg-brand-gradient p-6 text-primary-foreground shadow-card">
-                <Gift className="h-8 w-8" />
-                <p className="mt-3 text-sm font-semibold uppercase tracking-wider opacity-90">
-                  In sab ki kul value
-                </p>
-                <p className="text-3xl font-extrabold">Rs 1,00,000</p>
-                <p className="mt-2 text-lg font-bold">Winner ke liye: bilkul muft</p>
-              </div>
+            <div className="mt-8">
+              <ValueStack onApply={start} />
             </div>
           </div>
         </section>
@@ -831,31 +788,6 @@ function SplitHero() {
           </figcaption>
         </figure>
       </div>
-    </div>
-  );
-}
-
-function Feature({
-  icon,
-  title,
-  step,
-  children,
-}: {
-  icon: ReactNode;
-  title: string;
-  step: number;
-  children: ReactNode;
-}) {
-  return (
-    <div className="rounded-3xl bg-card p-6 shadow-card">
-      <div className="flex items-center justify-between">
-        <span className="grid h-12 w-12 place-items-center rounded-2xl bg-tint text-brand">
-          {icon}
-        </span>
-        <span className="text-sm font-extrabold text-muted-foreground">Qadam {step}</span>
-      </div>
-      <h3 className="mt-4 text-lg font-extrabold text-navy">{title}</h3>
-      <p className="mt-1 text-muted-foreground">{children}</p>
     </div>
   );
 }
