@@ -17,6 +17,8 @@ import {
 } from "lucide-react";
 import { useEffect, useState, type ReactNode } from "react";
 
+import afterImage from "@/assets/hero-diabetes.jpg";
+import beforeImage from "@/assets/story-ahmed.jpg";
 import { TdcLogo } from "@/components/tdc/brand";
 import { FloatingWhatsApp, WHATSAPP_COMMUNITY_LINK, WhatsAppIcon } from "@/components/tdc/event";
 import { SiteFooter } from "@/components/tdc/site";
@@ -36,7 +38,7 @@ import { trackFBCustomOnce, trackMetaConversion } from "@/lib/meta-tracking";
 export const Route = createFileRoute("/giveaway")({
   head: () => ({
     meta: [
-      { title: "Naya Saal, Nayi Sehat: TDC 90 Din Diabetes Control Program Muft Jeetein" },
+      { title: "Naye Saal ki Khushi mein TDC ka 90 Din ka Diabetes Control Program Muft Jeetein" },
       {
         name: "description",
         content:
@@ -304,20 +306,26 @@ function GiveawayPage() {
       <main className="flex-1">
         {/* Hero */}
         <section className="bg-brand-gradient px-5 py-14 text-navy-foreground sm:py-20">
-          <div className="mx-auto flex max-w-3xl flex-col items-center gap-5 text-center">
+          <div className="mx-auto flex max-w-4xl flex-col items-center gap-5 text-center">
             <span className="inline-flex items-center gap-2 rounded-full bg-white/15 px-4 py-1.5 text-sm font-bold uppercase tracking-wider ring-1 ring-white/30">
               <PartyPopper className="h-4 w-4" /> Naya Saal Giveaway 2027
             </span>
             <h1 className="text-balance text-3xl font-extrabold leading-tight sm:text-5xl">
-              Naya Saal, Nayi Sehat: TDC ka 90 Din ka Diabetes Control Program Muft Jeetein
+              Naye Saal ki Khushi mein TDC ka 90 Din ka Diabetes Control Program Muft Jeetein
             </h1>
             <p className="max-w-2xl text-lg opacity-95 sm:text-xl">
               Is saal sirf resolution na banayein — 2027 ki shuruaat sugar control se karein. Sahi
               khana, exercise aur behtar lifestyle ke zariye, The Diabetes Centre ki team ki
               personal coaching ke saath, poore 90 din.
             </p>
+            <SplitHero />
             <div className="flex flex-wrap justify-center gap-2 text-sm font-semibold">
-              {["100% Muft", "Sirf 2–3 minute ka form", "Winner ka elaan 20 December"].map((t) => (
+              {[
+                "100% Muft",
+                "Sirf 1 Khush Naseeb Winner",
+                "Sirf 2–3 minute ka form",
+                "Winner ka elaan 20 December",
+              ].map((t) => (
                 <span
                   key={t}
                   className="inline-flex items-center gap-1.5 rounded-full bg-white/15 px-3 py-1.5"
@@ -394,6 +402,10 @@ function GiveawayPage() {
               <li>Ghar ke kisi fard ke liye bhi apply kar sakte hain (unki maloomat likhein)</li>
             </InfoCard>
             <InfoCard icon={<Trophy className="h-6 w-6" />} title="Winner kaise chuna jayega?">
+              <li>
+                <strong>Sirf ek (1) winner</strong> chuna jayega — jo yeh poora program bilkul muft
+                hasil karega
+              </li>
               <li>TDC ki team har application khud parhegi</li>
               <li>
                 Aap ke jawabat — khaas taur par "Hum aap ko kyun select karein?" — ki buniyad par
@@ -415,6 +427,9 @@ function GiveawayPage() {
               </span>
               <div>
                 <h2 className="text-2xl font-extrabold text-navy">Giveaway Application Form</h2>
+                <p className="text-sm font-semibold text-brand">
+                  Sirf 1 winner — apne jawabat dil se likhein.
+                </p>
                 <p className="text-sm text-muted-foreground">
                   Sirf 2–3 minute lagenge. * wale sawal zaroori hain. Aakhri mauqa: {ANNOUNCE_LABEL}
                   .
@@ -683,6 +698,47 @@ function SuccessScreen({ name }: { name: string }) {
         </div>
       </main>
       <SiteFooter />
+    </div>
+  );
+}
+
+function SplitHero() {
+  return (
+    <div className="w-full overflow-hidden rounded-3xl bg-white/10 shadow-2xl ring-1 ring-white/25">
+      <div className="grid grid-cols-2">
+        <figure className="relative">
+          <img
+            src={beforeImage}
+            alt="Pareshan aadmi jis ki sugar control mein nahi, medical reports dekhte hue"
+            className="aspect-[4/5] h-full w-full object-cover object-[35%_center] grayscale-[35%] sm:aspect-[4/3]"
+            loading="eager"
+          />
+          <figcaption className="absolute inset-x-0 bottom-0 bg-gradient-to-t from-black/85 via-black/50 to-transparent px-3 pb-3 pt-10 text-left sm:px-5 sm:pb-5">
+            <span className="inline-block rounded-full bg-red-600 px-2.5 py-1 text-[0.65rem] font-extrabold uppercase tracking-wider text-white sm:text-xs">
+              Sugar control nahi
+            </span>
+            <p className="mt-1.5 text-sm font-bold leading-snug text-white sm:text-lg">
+              Thakan, fikar, barhti dawaiyan
+            </p>
+          </figcaption>
+        </figure>
+        <figure className="relative border-l-4 border-white">
+          <img
+            src={afterImage}
+            alt="Khush aur sehatmand aadmi jis ki sugar control mein hai, sehatmand khane ke saath"
+            className="aspect-[4/5] h-full w-full object-cover object-[60%_center] sm:aspect-[4/3]"
+            loading="eager"
+          />
+          <figcaption className="absolute inset-x-0 bottom-0 bg-gradient-to-t from-black/85 via-black/50 to-transparent px-3 pb-3 pt-10 text-left sm:px-5 sm:pb-5">
+            <span className="inline-block rounded-full bg-emerald-500 px-2.5 py-1 text-[0.65rem] font-extrabold uppercase tracking-wider text-white sm:text-xs">
+              Sugar control mein
+            </span>
+            <p className="mt-1.5 text-sm font-bold leading-snug text-white sm:text-lg">
+              Sehatmand, khush aur active zindagi
+            </p>
+          </figcaption>
+        </figure>
+      </div>
     </div>
   );
 }
