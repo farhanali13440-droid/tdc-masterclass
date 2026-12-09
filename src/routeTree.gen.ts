@@ -13,6 +13,8 @@ import { Route as IndexRouteImport } from './routes/index'
 import { Route as AdminRouteImport } from './routes/admin'
 import { Route as CheckoutRouteImport } from './routes/checkout'
 import { Route as CommunityRouteImport } from './routes/community'
+import { Route as GiveawayRouteImport } from './routes/giveaway'
+import { Route as GiveawaytdcRouteImport } from './routes/giveawaytdc'
 import { Route as LeadstdcRouteImport } from './routes/leadstdc'
 import { Route as ThankYouRouteImport } from './routes/thank-you'
 import { Route as ApiPublicCronGhlSyncRetryRouteImport } from './routes/api/public/cron/ghl-sync-retry'
@@ -37,6 +39,16 @@ const CommunityRoute = CommunityRouteImport.update({
   path: '/community',
   getParentRoute: () => rootRouteImport,
 } as any)
+const GiveawayRoute = GiveawayRouteImport.update({
+  id: '/giveaway',
+  path: '/giveaway',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const GiveawaytdcRoute = GiveawaytdcRouteImport.update({
+  id: '/giveawaytdc',
+  path: '/giveawaytdc',
+  getParentRoute: () => rootRouteImport,
+} as any)
 const LeadstdcRoute = LeadstdcRouteImport.update({
   id: '/leadstdc',
   path: '/leadstdc',
@@ -59,6 +71,8 @@ export interface FileRoutesByFullPath {
   '/admin': typeof AdminRoute
   '/checkout': typeof CheckoutRoute
   '/community': typeof CommunityRoute
+  '/giveaway': typeof GiveawayRoute
+  '/giveawaytdc': typeof GiveawaytdcRoute
   '/leadstdc': typeof LeadstdcRoute
   '/thank-you': typeof ThankYouRoute
   '/api/public/cron/ghl-sync-retry': typeof ApiPublicCronGhlSyncRetryRoute
@@ -68,6 +82,8 @@ export interface FileRoutesByTo {
   '/admin': typeof AdminRoute
   '/checkout': typeof CheckoutRoute
   '/community': typeof CommunityRoute
+  '/giveaway': typeof GiveawayRoute
+  '/giveawaytdc': typeof GiveawaytdcRoute
   '/leadstdc': typeof LeadstdcRoute
   '/thank-you': typeof ThankYouRoute
   '/api/public/cron/ghl-sync-retry': typeof ApiPublicCronGhlSyncRetryRoute
@@ -78,6 +94,8 @@ export interface FileRoutesById {
   '/admin': typeof AdminRoute
   '/checkout': typeof CheckoutRoute
   '/community': typeof CommunityRoute
+  '/giveaway': typeof GiveawayRoute
+  '/giveawaytdc': typeof GiveawaytdcRoute
   '/leadstdc': typeof LeadstdcRoute
   '/thank-you': typeof ThankYouRoute
   '/api/public/cron/ghl-sync-retry': typeof ApiPublicCronGhlSyncRetryRoute
@@ -89,6 +107,8 @@ export interface FileRouteTypes {
     | '/admin'
     | '/checkout'
     | '/community'
+    | '/giveaway'
+    | '/giveawaytdc'
     | '/leadstdc'
     | '/thank-you'
     | '/api/public/cron/ghl-sync-retry'
@@ -98,6 +118,8 @@ export interface FileRouteTypes {
     | '/admin'
     | '/checkout'
     | '/community'
+    | '/giveaway'
+    | '/giveawaytdc'
     | '/leadstdc'
     | '/thank-you'
     | '/api/public/cron/ghl-sync-retry'
@@ -107,6 +129,8 @@ export interface FileRouteTypes {
     | '/admin'
     | '/checkout'
     | '/community'
+    | '/giveaway'
+    | '/giveawaytdc'
     | '/leadstdc'
     | '/thank-you'
     | '/api/public/cron/ghl-sync-retry'
@@ -117,6 +141,8 @@ export interface RootRouteChildren {
   AdminRoute: typeof AdminRoute
   CheckoutRoute: typeof CheckoutRoute
   CommunityRoute: typeof CommunityRoute
+  GiveawayRoute: typeof GiveawayRoute
+  GiveawaytdcRoute: typeof GiveawaytdcRoute
   LeadstdcRoute: typeof LeadstdcRoute
   ThankYouRoute: typeof ThankYouRoute
   ApiPublicCronGhlSyncRetryRoute: typeof ApiPublicCronGhlSyncRetryRoute
@@ -152,6 +178,20 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof CommunityRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/giveaway': {
+      id: '/giveaway'
+      path: '/giveaway'
+      fullPath: '/giveaway'
+      preLoaderRoute: typeof GiveawayRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/giveawaytdc': {
+      id: '/giveawaytdc'
+      path: '/giveawaytdc'
+      fullPath: '/giveawaytdc'
+      preLoaderRoute: typeof GiveawaytdcRouteImport
+      parentRoute: typeof rootRouteImport
+    }
     '/leadstdc': {
       id: '/leadstdc'
       path: '/leadstdc'
@@ -181,6 +221,8 @@ const rootRouteChildren: RootRouteChildren = {
   AdminRoute: AdminRoute,
   CheckoutRoute: CheckoutRoute,
   CommunityRoute: CommunityRoute,
+  GiveawayRoute: GiveawayRoute,
+  GiveawaytdcRoute: GiveawaytdcRoute,
   LeadstdcRoute: LeadstdcRoute,
   ThankYouRoute: ThankYouRoute,
   ApiPublicCronGhlSyncRetryRoute: ApiPublicCronGhlSyncRetryRoute,

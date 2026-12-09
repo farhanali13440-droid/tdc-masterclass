@@ -41,6 +41,75 @@ export type Database = {
         }
         Relationships: []
       }
+      giveaway_applications: {
+        Row: {
+          age: number | null
+          biggest_challenges: string[]
+          campaign: string
+          city: string
+          commitment: string
+          consent: boolean
+          created_at: string
+          diabetes_duration: string
+          diabetes_type: string
+          full_name: string
+          gender: string | null
+          id: string
+          join_if_not_winner: string
+          last_sugar_reading: string | null
+          medication: string
+          source_url: string | null
+          utm: Json | null
+          whatsapp: string
+          whatsapp_normalized: string
+          why_select_you: string
+        }
+        Insert: {
+          age?: number | null
+          biggest_challenges?: string[]
+          campaign?: string
+          city: string
+          commitment: string
+          consent?: boolean
+          created_at?: string
+          diabetes_duration: string
+          diabetes_type: string
+          full_name: string
+          gender?: string | null
+          id?: string
+          join_if_not_winner: string
+          last_sugar_reading?: string | null
+          medication: string
+          source_url?: string | null
+          utm?: Json | null
+          whatsapp: string
+          whatsapp_normalized: string
+          why_select_you: string
+        }
+        Update: {
+          age?: number | null
+          biggest_challenges?: string[]
+          campaign?: string
+          city?: string
+          commitment?: string
+          consent?: boolean
+          created_at?: string
+          diabetes_duration?: string
+          diabetes_type?: string
+          full_name?: string
+          gender?: string | null
+          id?: string
+          join_if_not_winner?: string
+          last_sugar_reading?: string | null
+          medication?: string
+          source_url?: string | null
+          utm?: Json | null
+          whatsapp?: string
+          whatsapp_normalized?: string
+          why_select_you?: string
+        }
+        Relationships: []
+      }
       ghl_sync_events: {
         Row: {
           attempts: number

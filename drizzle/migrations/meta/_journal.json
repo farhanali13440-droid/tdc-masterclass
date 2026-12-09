@@ -36,6 +36,13 @@
       "when": 1794896725210,
       "tag": "0004_lock_down_public_writes",
       "breakpoints": true
+    },
+    {
+      "idx": 5,
+      "version": "7",
+      "when": 1796835472635,
+      "tag": "0005_add_giveaway_applications",
+      "breakpoints": true
     }
   ]
 }
