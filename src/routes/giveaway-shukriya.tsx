@@ -1,9 +1,9 @@
 import { createFileRoute } from "@tanstack/react-router";
-import { CheckCircle2, Trophy } from "lucide-react";
+import { CalendarDays, CheckCircle2, Share2, Trophy } from "lucide-react";
 import { useEffect, useState } from "react";
 
 import { TdcLogo } from "@/components/tdc/brand";
-import { WhatsAppIcon } from "@/components/tdc/event";
+import { EVENT_DATE, EVENT_FEE, EVENT_TIME, WhatsAppIcon } from "@/components/tdc/event";
 import { ANNOUNCE_LABEL, GiveawayCountdown } from "@/components/tdc/giveaway-countdown";
 import { SiteFooter } from "@/components/tdc/site";
 import { trackFBCustom } from "@/lib/meta-tracking";
@@ -20,6 +20,11 @@ export const Route = createFileRoute("/giveaway-shukriya")({
 
 /** WhatsApp group where the giveaway winner is announced. */
 const GIVEAWAY_GROUP_LINK = "https://chat.whatsapp.com/Jqtq1X3QzVX7QjNRP6sqXQ";
+
+/** Pre-written WhatsApp message applicants forward to family and friends with diabetes. */
+const SHARE_TEXT =
+  "Assalam-o-Alaikum! The Diabetes Centre (TDC) naye saal ki khushi mein apna Rs 1,00,000 ka 90 din ka Diabetes Control Program ek khush naseeb winner ko bilkul muft de raha hai. Agar aap ko ya ghar mein kisi ko sugar hai to 2 minute mein apply karein: https://tdcmasterclass.com/giveaway?utm_source=whatsapp&utm_medium=share&utm_campaign=giveaway";
+const SHARE_LINK = `https://wa.me/?text=${encodeURIComponent(SHARE_TEXT)}`;
 
 function GiveawayThankYouPage() {
   const [name, setName] = useState("");
@@ -72,6 +77,41 @@ function GiveawayThankYouPage() {
           </p>
           <div className="mt-5 flex justify-center">
             <GiveawayCountdown />
+          </div>
+
+          <div className="mt-8 rounded-2xl bg-tint p-5 text-left">
+            <p className="flex items-center gap-2 font-extrabold text-navy">
+              <Share2 className="h-5 w-5 text-brand" /> Kisi apne ki madad karein
+            </p>
+            <p className="mt-1 text-sm text-navy">
+              Ghar ya khandan mein kisi aur ko bhi sugar hai? Unhein bhi apply karne ka mauqa dein —
+              yeh message WhatsApp par bhejein.
+            </p>
+            <a
+              href={SHARE_LINK}
+              target="_blank"
+              rel="noopener noreferrer"
+              onClick={() => void trackFBCustom("ShareGiveaway")}
+              className="mt-3 inline-flex min-h-12 w-full items-center justify-center gap-2 rounded-2xl border-2 border-[#25D366] bg-background px-5 py-3 font-bold text-navy"
+            >
+              <WhatsAppIcon className="h-5 w-5" /> Giveaway WhatsApp par share karein
+            </a>
+          </div>
+
+          <div className="mt-4 rounded-2xl bg-tint p-5 text-left">
+            <p className="flex items-center gap-2 font-extrabold text-navy">
+              <CalendarDays className="h-5 w-5 text-brand" /> Isi din: Diabetes Control Masterclass
+            </p>
+            <p className="mt-1 text-sm text-navy">
+              {EVENT_DATE}, {EVENT_TIME} — winner ke elaan ke baad TDC ki live masterclass. Sugar
+              control karne ka poora tareeqa seekhein ({EVENT_FEE}).
+            </p>
+            <a
+              href="/"
+              className="mt-3 inline-flex min-h-12 w-full items-center justify-center rounded-2xl bg-brand-gradient px-5 py-3 font-bold text-primary-foreground"
+            >
+              Masterclass ki tafseel dekhein
+            </a>
           </div>
         </div>
       </main>

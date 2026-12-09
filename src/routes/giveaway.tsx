@@ -51,7 +51,7 @@ export const Route = createFileRoute("/giveaway")({
       {
         name: "description",
         content:
-          "2027 ko sugar control ka saal banayein. The Diabetes Centre ka 90 din ka Diabetes Control Program muft jeetne ka mauqa — winner ka elaan 20 December ko.",
+          "2027 ko sugar control ka saal banayein. The Diabetes Centre ka Rs 1,00,000 ka 90 din ka Diabetes Control Program muft jeetne ka mauqa — winner ka elaan 20 December ko.",
       },
       { property: "og:title", content: "Naya Saal, Nayi Sehat — TDC 90 Din Program Muft Jeetein" },
       {
@@ -178,12 +178,13 @@ function GiveawayPage() {
             <p className="max-w-2xl text-lg opacity-95 sm:text-xl">
               Is saal sirf resolution na banayein — 2027 ki shuruaat sugar control se karein. Sahi
               khana, exercise aur behtar lifestyle ke zariye, The Diabetes Centre ki team ki
-              personal coaching ke saath, poore 90 din.
+              personal coaching ke saath, poore 90 din. Program ki qeemat{" "}
+              <strong className="font-extrabold">Rs 1,00,000</strong> — winner ke liye bilkul muft.
             </p>
             <SplitHero />
             <div className="flex flex-wrap justify-center gap-2 text-sm font-semibold">
               {[
-                "100% Muft",
+                "Rs 1,00,000 ka program — 100% Muft",
                 "Sirf 1 Khush Naseeb Winner",
                 "Sirf 2–3 minute ka form",
                 "Winner ka elaan 20 December",
@@ -238,6 +239,13 @@ function GiveawayPage() {
               Yeh sirf ek diet chart nahi — 90 din tak TDC ki team aap ke saath qadam ba qadam
               chalegi.
             </p>
+            <div className="mx-auto mt-6 flex max-w-xl flex-wrap items-center justify-center gap-x-6 gap-y-2 rounded-2xl bg-card px-6 py-4 shadow-card">
+              <span className="text-muted-foreground">Program ki asal qeemat:</span>
+              <span className="text-2xl font-extrabold text-muted-foreground line-through">
+                Rs 1,00,000
+              </span>
+              <span className="text-2xl font-extrabold text-emerald-600">Winner ke liye: Rs 0</span>
+            </div>
             <div className="mt-8 grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
               <Feature icon={<HeartHandshake className="h-6 w-6" />} title="Personal Coaching">
                 90 din tak TDC ki team ki rehnumai aur hosla afzai.
@@ -290,7 +298,9 @@ function GiveawayPage() {
             <h2 className="text-2xl font-extrabold text-navy sm:text-3xl">
               Giveaway Application Form
             </h2>
-            <p className="font-semibold text-brand">Sirf 1 winner — apne jawabat dil se likhein.</p>
+            <p className="font-semibold text-brand">
+              Rs 1,00,000 ka program, sirf 1 winner — apne jawabat dil se likhein.
+            </p>
             <p className="text-muted-foreground">
               Ek waqt mein ek sawal — sirf 2–3 minute lagenge. Aakhri mauqa: {ANNOUNCE_LABEL}.
             </p>
