@@ -26,6 +26,7 @@ import {
 } from "@/components/tdc/giveaway-countdown";
 import { FloatingWhatsApp } from "@/components/tdc/event";
 import { SiteFooter } from "@/components/tdc/site";
+import { ProgramReviews } from "@/components/tdc/program-reviews";
 import { ValueStack } from "@/components/tdc/value-stack";
 import {
   ANNOUNCE_AT_MS,
@@ -239,6 +240,30 @@ function GiveawayPage() {
             </p>
             <div className="mt-8">
               <ValueStack onApply={start} />
+            </div>
+          </div>
+        </section>
+
+        {/* Reviews */}
+        <section className="bg-background px-5 py-14">
+          <div className="mx-auto max-w-6xl">
+            <h2 className="text-center text-2xl font-extrabold text-navy sm:text-3xl">
+              90 din program join karne walon ke asal messages
+            </h2>
+            <p className="mx-auto mt-3 max-w-2xl text-center text-muted-foreground">
+              Yeh hum nahi keh rahe — yeh TDC ke 90 din program ke mareez khud keh rahe hain.
+            </p>
+            <div className="mt-8">
+              <ProgramReviews />
+            </div>
+            <div className="mt-6 flex justify-center">
+              <button
+                type="button"
+                onClick={start}
+                className="inline-flex min-h-13 items-center justify-center gap-2 rounded-2xl bg-brand-gradient px-8 py-4 text-lg font-extrabold text-primary-foreground shadow-card"
+              >
+                Main bhi apply karna chahta/chahti hoon
+              </button>
             </div>
           </div>
         </section>
