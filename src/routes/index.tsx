@@ -43,6 +43,8 @@ import t1 from "@/assets/testimonial-1.jpeg.asset.json";
 import t2 from "@/assets/testimonial-2.jpeg.asset.json";
 import t3 from "@/assets/testimonial-3.jpeg.asset.json";
 import t4 from "@/assets/testimonial-4.jpeg.asset.json";
+import participantVideo from "@/assets/participant-story.mp4.asset.json";
+import participantVideoCover from "@/assets/participant-story-cover.jpg.asset.json";
 import {
   CtaButton,
   Eyebrow,
@@ -897,6 +899,21 @@ function SalesPage() {
             title="What Our Participants Say"
             intro="Real messages from people who attended TDC sessions."
           />
+          <figure className="mx-auto mb-8 max-w-sm overflow-hidden rounded-3xl border border-border bg-card p-3 shadow-card">
+            <video
+              aria-label="Participant video testimonial"
+              controls
+              playsInline
+              preload="none"
+              poster={participantVideoCover.url}
+              width={478}
+              height={850}
+              className="aspect-[478/850] w-full rounded-2xl bg-navy object-contain"
+            >
+              <source src={participantVideo.url} type="video/mp4" />
+              Your browser does not support video playback.
+            </video>
+          </figure>
           <div className="columns-1 gap-5 sm:columns-2">
             {[t1, t2, t3, t4].map((t, i) => (
               <figure
